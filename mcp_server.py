@@ -1,6 +1,7 @@
 import json
 from pydantic import Field
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.prompts import base
 
 mcp = FastMCP("DocumentMCP", log_level="ERROR")
 
@@ -54,7 +55,27 @@ def get_doc_content(doc_id: str) -> str:
     return docs[doc_id]
 
 
-# TODO: Write a prompt to rewrite a doc in markdown format
+@mcp.prompt(
+    name='format',
+    description='rewrites the contents of the document in github markdown format.'
+)
+def format_documment(
+      doc_id: str = Field(description="Id of the document to format")
+) -> list[base.Message]:
+    prompt = f"""
+    Your goal is to reformat the content of the DOCUMENT in github markdown syntax.
+
+    DOCUMENT:
+    <document_id>
+    {doc_id}
+    </document_id>
+    - Use the 'read_document' tool to read the contents of the DOCUMENT.
+    - Add headers, bullet points, tables, etc. as neccessary.
+    - Use the 'edit_document' tool to edit the DOCUMENT.
+    """
+
+    return [base.UserMessage(prompt)]
+
 # TODO: Write a prompt to summarize a doc
 
 
